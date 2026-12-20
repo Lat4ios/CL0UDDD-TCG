@@ -65,8 +65,64 @@ if ($path === '/admin/login') {
  pageStart('Admin Login'); echo '<div class="card" style="max-width:460px;margin:50px auto"><h1>Admin Login</h1>'.(!empty($error)?'<p class="danger">'.e($error).'</p>':'').'<form method="post"><input type="hidden" name="csrf" value="'.e($csrfToken).'"><label>Email</label><input name="email" type="email" required><label>Password</label><input name="password" type="password" required><button class="btn">Sign in</button></form></div>';pageEnd();exit;
 }
 if (str_starts_with($path,'/admin')) {
- Auth::requireAdmin(); pageStart('Admin Dashboard');
- echo '<h1>Admin Dashboard</h1><p class="muted">Manage your Cl0uddd TCG store.</p><div class="card"><h2>Backup & Restore</h2><p>Download a JSON copy of store records, including products, stock, customers, orders, payments, meetup locations, and store settings. Password hashes and secrets are excluded.</p><a class="btn" href="/admin/backup.json">Download JSON Backup</a><p class="muted"><small>Keep this file private because it contains customer and order information.</small></p></div><div class="card"><h2>Store modules</h2><p>Products · Categories · Brands · Inventory · Orders · Payments · Meetup Locations · Store Settings</p><p class="muted">The database schema for these modules is in database/schema.sql.</p></div><p><a href="/admin/logout">Log out</a></p>';pageEnd();exit;
+ Auth::requireAdmin();
+ $section = (string)($_GET['section'] ?? 'dashboard');
+ $adminSections = [
+  'dashboard'=>['Dashboard','Overview'],
+  'products'=>['Products','Add, edit, and organize your trading card products.'],
+  'categories'=>['Categories','Manage product categories.'],
+  'brands'=>['Brands','Manage product brands.'],
+  'orders'=>['Orders','Review customer orders and update order statuses.'],
+  'inventory'=>['Inventory','Review stock levels and manage inventory.'],
+  'payments'=>['Payments','Manage payment methods, QR codes, and payment verification.'],
+  'meetups'=>['Meetup Locations','Manage pickup and meetup locations and instructions.'],
+  'settings'=>['Store Settings','Manage store branding, logo, banner, and social links.'],
+  'backup'=>['Backup & Restore','Download and manage store data backups.']
+ ];
+ if (!isset($adminSections[$section])) $section='dashboard';
+ $title=$adminSections[$section][0];
+ pageStart('Admin · '.$title);
+ echo '<style>
+ .admin-shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 190px);margin:-38px calc(clamp(20px,4vw,64px) * -1);background:#f5f6f8}
+ .admin-sidebar{background:#101b32;color:#e8edf5;padding:28px 16px;display:flex;flex-direction:column;gap:7px}
+ .admin-sidebrand{padding:4px 12px 24px;border-bottom:1px solid rgba(255,255,255,.12);margin-bottom:10px}
+ .admin-sidebrand strong{display:block;color:#fff;font:700 21px "Playfair Display",Georgia,serif}
+ .admin-sidebrand small{color:#d7ad68;letter-spacing:2px;text-transform:uppercase;font-size:9px}
+ .admin-navlabel{padding:12px 12px 5px;color:#8f9db3;font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
+ .admin-sidebar a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:8px;color:#cbd3e0;font-size:13px;font-weight:600}
+ .admin-sidebar a:hover,.admin-sidebar a.active{background:rgba(215,173,104,.15);color:#f0c982}
+ .admin-sidebar .admin-logout{margin-top:auto;border-top:1px solid rgba(255,255,255,.12);padding-top:18px}
+ .admin-content{min-width:0;padding:34px clamp(20px,3vw,48px);width:100%}
+ .admin-content h1{margin-top:0}.admin-topline{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:24px}
+ .admin-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+ .admin-stat{background:#fff;border:1px solid #e5e8ed;border-radius:12px;padding:20px}
+ .admin-stat span{display:block;color:#778195;font-size:12px;font-weight:700}.admin-stat strong{display:block;color:#17243d;font-size:28px;margin-top:7px}
+ .admin-placeholder{border:1px dashed #c8ced8;background:#fff;border-radius:12px;padding:28px;color:#667085}
+ .admin-placeholder h2{margin-top:0}
+ @media(max-width:850px){.admin-shell{grid-template-columns:1fr;margin:-20px -13px}.admin-sidebar{padding:15px;display:block}.admin-sidebrand{padding-bottom:12px}.admin-navlabel{display:none}.admin-sidebar nav{display:flex;overflow-x:auto;flex-wrap:nowrap;justify-content:flex-start;padding:8px 0}.admin-sidebar nav a{white-space:nowrap;flex:0 0 auto}.admin-sidebar .admin-logout{margin-top:8px;border-top:0;padding-top:5px}.admin-content{padding:24px 16px}.admin-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+ @media(max-width:420px){.admin-stats{grid-template-columns:1fr 1fr}.admin-stat{padding:14px}.admin-stat strong{font-size:23px}}
+ </style><div class="admin-shell"><aside class="admin-sidebar"><div class="admin-sidebrand"><strong>Cl0uddd TCG</strong><small>Store Administration</small></div><div class="admin-navlabel">Workspace</div><nav>';
+ foreach ($adminSections as $key=>$item) {
+  if ($key==='backup') continue;
+  $active=$section===$key?' active':'';
+  $icon=['dashboard'=>'⌂','products'=>'▣','categories'=>'▤','brands'=>'◇','orders'=>'▥','inventory'=>'▦','payments'=>'₱','meetups'=>'⌖','settings'=>'⚙'][$key] ?? '•';
+  echo '<a class="'.$active.'" href="/admin?section='.e($key).'"><span>'.e($icon).'</span>'.e($item[0]).'</a>';
+ }
+ echo '</nav><div class="admin-navlabel">System</div><a'.($section==='backup'?' class="active"':'').' href="/admin?section=backup">⇩ Backup &amp; Restore</a><div class="admin-logout"><a href="/" target="_blank">↗ View Store</a><a href="/admin/logout">⇥ Log Out</a></div></aside><section class="admin-content"><div class="admin-topline"><div><p class="muted" style="margin:0 0 5px;font-size:12px">STORE ADMINISTRATION / '.e(strtoupper($title)).'</p><h1>'.e($title).'</h1></div><span class="muted" style="font-size:12px">'.date('M j, Y').'</span></div>';
+ if ($section==='dashboard') {
+  $counts=[];
+  foreach (['products'=>'products','orders'=>'orders','customers'=>'customers','categories'=>'categories'] as $label=>$table) {
+   try {$counts[$label]=(int)$db->query('SELECT COUNT(*) FROM '.$table)->fetchColumn();} catch (\\Throwable $ex) {$counts[$label]=0;}
+  }
+  echo '<p class="muted">Welcome to your store control center. Choose a section from the sidebar to manage your store.</p><div class="admin-stats">';
+  foreach (['products'=>'Products','orders'=>'Orders','customers'=>'Customers','categories'=>'Categories'] as $key=>$label) echo '<div class="admin-stat"><span>'.e($label).'</span><strong>'.number_format($counts[$key]).'</strong></div>';
+  echo '</div><div class="card"><h2>Store management</h2><p>Use the sidebar to access your catalogue, orders, stock, payment setup, meetup locations, and store settings.</p><p class="muted">Some sections are navigation placeholders until their management forms and actions are implemented.</p></div>';
+ } elseif ($section==='backup') {
+  echo '<div class="card"><h2>Download store backup</h2><p>Export store records including products, stock, customers, orders, payments, meetup locations, and store settings. Password hashes and secrets are excluded.</p><a class="btn" href="/admin/backup.json">Download JSON Backup</a><p class="muted"><small>Keep this file private because it contains customer and order information. Restore is not implemented yet.</small></p></div>';
+ } else {
+  echo '<div class="admin-placeholder"><h2>'.e($title).' management is not implemented yet</h2><p>'.e($adminSections[$section][1]).'</p><p>The database tables are present for parts of this module, but this page does not yet have working create, edit, delete, or update actions. I have left it clearly marked rather than showing controls that do not work.</p><a class="btn" href="/admin">Return to Dashboard</a></div>';
+ }
+ echo '</section></div>'; pageEnd(); exit;
 }
 if ($path === '/cart') { pageStart('Cart'); echo '<div class="card"><h1>Your Cart</h1><p class="muted">Your shopping cart is not available yet. Product purchasing and checkout are still being developed.</p><a class="btn" href="/products">Browse Products</a></div>'; pageEnd(); exit; }
 if ($path === '/categories') { pageStart('Categories'); echo '<div class="card"><h1>Categories</h1><p class="muted">Category browsing will be available when the store catalogue management is implemented.</p><a class="btn" href="/products">Browse Products</a></div>'; pageEnd(); exit; }
