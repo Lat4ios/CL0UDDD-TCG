@@ -14,7 +14,8 @@ WORKDIR /var/www/html
 COPY composer.json ./
 RUN composer install --no-dev --no-interaction --prefer-dist --no-progress --no-scripts
 COPY . .
-RUN composer dump-autoload --no-dev --optimize \
+RUN mkdir -p /var/www/html/storage \
+    && composer dump-autoload --no-dev --optimize \
     && chown -R www-data:www-data /var/www/html/storage
 
 # Render supplies PORT; Apache must listen on that port.
