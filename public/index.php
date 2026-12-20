@@ -112,7 +112,7 @@ if (str_starts_with($path,'/admin')) {
  if ($section==='dashboard') {
   $counts=[];
   foreach (['products'=>'products','orders'=>'orders','customers'=>'customers','categories'=>'categories'] as $label=>$table) {
-   try {$counts[$label]=(int)$db->query('SELECT COUNT(*) FROM '.$table)->fetchColumn();} catch (\\Throwable $ex) {$counts[$label]=0;}
+   try {$counts[$label]=(int)$db->query('SELECT COUNT(*) FROM '.$table)->fetchColumn();} catch (\Throwable $ex) {$counts[$label]=0;}
   }
   echo '<p class="muted">Welcome to your store control center. Choose a section from the sidebar to manage your store.</p><div class="admin-stats">';
   foreach (['products'=>'Products','orders'=>'Orders','customers'=>'Customers','categories'=>'Categories'] as $key=>$label) echo '<div class="admin-stat"><span>'.e($label).'</span><strong>'.number_format($counts[$key]).'</strong></div>';
