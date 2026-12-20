@@ -84,6 +84,25 @@ final class Admin
             }catch(Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
             self::redirect('orders','Order cancelled. Stock was restored once.');
         }
+        if ($action==='verify_payment') {
+            $id=(int)$_POST['payment_id'];$status=(string)$_POST['payment_status'];
+            if(!in_array($status,['verified','rejected'],true))throw new \\RuntimeException('Invalid payment decision.');
+            $db->beginTransaction();
+            try{$q=$db->prepare('SELECT order_id FROM payments WHERE id=? FOR UPDATE');$q->execute([$id]);$payment=$q->fetch();if(!$payment)throw new \\RuntimeException('Payment record not found.');
+                $u=$db->prepare('UPDATE payments SET status=? WHERE id=?');$u->execute([$status,$id]);
+                if($status==='verified'){$o=$db->prepare("UPDATE orders SET status='paid' WHERE id=? AND status IN ('new_order','awaiting_payment')");$o->execute([(int)$payment['order_id']]);}
+                $db->commit();
+            }catch(\\Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
+            self::redirect('payments','Payment decision saved.');
+        }
+        if ($action==='restore_backup') {
+            if(!isset($_FILES['backup_file'])||($_FILES['backup_file']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK)throw new \\RuntimeException('Choose a valid JSON backup file to restore.');
+            if((int)$_FILES['backup_file']['size']>25*1024*1024)throw new \\RuntimeException('Backup file exceeds the 25 MB limit.');
+            $raw=file_get_contents($_FILES['backup_file']['tmp_name']);$data=json_decode((string)$raw,true);
+            if(!is_array($data)||json_last_error()!==JSON_ERROR_NONE)throw new \\RuntimeException('Backup file is not valid JSON.');
+            Backup::import($db,$data);
+            self::redirect('backup','Backup restored. Store data has been replaced with the uploaded backup.');
+        }
         if ($action==='save_settings') {
             $keys=['store_name','store_description','logo_url','banner_url','facebook_url','instagram_url','contact_email','contact_phone'];
             $q=$db->prepare('INSERT INTO store_settings(setting_key,setting_value) VALUES(?,?) ON CONFLICT(setting_key) DO UPDATE SET setting_value=EXCLUDED.setting_value');
@@ -161,8 +180,8 @@ final class Admin
             foreach($rows as $r){echo self::formStart().'<input type="hidden" name="action" value="save_payment"><input type="hidden" name="code" value="'.self::h($r['code']).'"><h3>'.self::h($r['display_name']).'</h3>'.self::field('Display name','display_name',$r['display_name']).self::field('QR image URL','qr_image_url',$r['qr_image_url']??'','url').'<label>Instructions<textarea name="instructions" rows="3">'.self::h($r['instructions']??'').'</textarea></label><label class="check"><input type="checkbox" name="active" value="1"'.($r['active']?' checked':'').'> Enabled</label>'.self::button('Save payment method').'</form><hr>';}
             echo '</div>';
             $payments=self::rows($db,'SELECT p.*,o.order_number FROM payments p JOIN orders o ON o.id=p.order_id ORDER BY p.created_at DESC LIMIT 100');
-            echo '<div class="card"><h2>Payment submissions</h2><div class="table-scroll"><table><tr><th>Order</th><th>Method</th><th>Reference</th><th>Proof</th><th>Amount</th><th>Status</th></tr>';
-            foreach($payments as $p)echo '<tr><td>'.self::h($p['order_number']).'</td><td>'.self::h($p['method_code']).'</td><td>'.self::h($p['transaction_reference']??'—').'</td><td>'.(!empty($p['proof_url'])?'<a target="_blank" rel="noopener" href="'.self::h($p['proof_url']).'">View proof</a>':'—').'</td><td>₱'.number_format((float)$p['amount'],2).'</td><td>'.self::h($p['status']).'</td></tr>';
+            echo '<div class="card"><h2>Payment submissions</h2><div class="table-scroll"><table><tr><th>Order</th><th>Method</th><th>Reference</th><th>Proof</th><th>Amount</th><th>Status</th><th>Decision</th></tr>';
+            foreach($payments as $p){echo '<tr><td>'.self::h($p['order_number']).'</td><td>'.self::h($p['method_code']).'</td><td>'.self::h($p['transaction_reference']??'—').'</td><td>'.(!empty($p['proof_url'])?'<a target="_blank" rel="noopener" href="'.self::h($p['proof_url']).'">View proof</a>':'—').'</td><td>₱'.number_format((float)$p['amount'],2).'</td><td>'.self::h($p['status']).'</td><td>'.self::formStart().'<input type="hidden" name="action" value="verify_payment"><input type="hidden" name="payment_id" value="'.(int)$p['id'].'"><select name="payment_status"><option value="verified">Verify</option><option value="rejected">Reject</option></select><button class="btn small">Save</button></form></td></tr>';}
             echo '</table></div></div>';
         } elseif($section==='meetups'){
             $edit=null;if(isset($_GET['edit'])){$r=self::rows($db,'SELECT * FROM meetup_locations WHERE id=?',[(int)$_GET['edit']]);$edit=$r[0]??null;}
@@ -176,14 +195,14 @@ final class Admin
             foreach(['store_name'=>'Store name','store_description'=>'Store description','logo_url'=>'Logo image URL','banner_url'=>'Homepage banner image URL','facebook_url'=>'Facebook page URL','instagram_url'=>'Instagram URL','contact_email'=>'Contact email','contact_phone'=>'Contact phone'] as $key=>$label)echo self::field($label,$key,$settings[$key]??'',str_contains($key,'url')?'url':'text');
             echo self::button('Save store settings').'</form><p class="muted">Image URLs are supported now. Direct image uploads need Cloudflare R2 storage credentials and configuration.</p></div>';
         } elseif($section==='backup'){
-            echo '<div class="card"><h2>Download JSON backup</h2><p>Export product catalogue, inventory, customers, orders, payments, meetup locations, and store settings.</p><a class="btn" href="/admin/backup.json">Download backup</a><p class="muted">Keep the backup private. Restore is not enabled in this build.</p></div>';
+            echo '<div class="card"><h2>Download JSON backup</h2><p>Export product catalogue, inventory, customers, orders, payments, meetup locations, and store settings.</p><a class="btn" href="/admin/backup.json">Download backup</a><p class="muted">Keep the backup private. Restoring replaces the current store records; your admin login account is not changed.</p></div><div class="card"><h2>Restore from JSON backup</h2><p class="danger"><strong>Warning:</strong> restoring replaces current products, stock, customers, orders, payments, and settings.</p>'.self::formStart().'<input type="hidden" name="action" value="restore_backup"><label>Backup JSON file<input type="file" name="backup_file" accept=".json,application/json" required></label>'.self::button('Restore backup').'</form></div>';
         }
     }
     private static function ordersTable(array $orders,bool $actions): void
     {
         echo '<div class="table-scroll"><table><tr><th>Order</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th>'.($actions?'<th>Actions</th>':'').'</tr>';
         foreach($orders as $o){echo '<tr><td>'.self::h($o['order_number']).'</td><td>'.self::h($o['customer']??'').'</td><td>'.self::h($o['created_at']).'</td><td>₱'.number_format((float)$o['total'],2).'</td><td>'.self::h($o['status']).'</td>';
-            if($actions){echo '<td>'.self::formStart().'<input type="hidden" name="action" value="order_status"><input type="hidden" name="order_id" value="'.(int)$o['id'].'"><select name="status">';foreach(['new_order','awaiting_payment','paid','preparing','ready_for_pickup','completed','cancelled'] as $s)echo '<option value="'.$s.'"'.($o['status']===$s?' selected':'').'>'.self::h(ucwords(str_replace('_',' ',$s))).'</option>';echo '</select><button class="btn small">Update</button></form>';
+            if($actions){echo '<td>'.self::formStart().'<input type="hidden" name="action" value="order_status"><input type="hidden" name="order_id" value="'.(int)$o['id'].'"><select name="status">';foreach(['new_order','awaiting_payment','paid','preparing','ready_for_pickup','completed'] as $s)echo '<option value="'.$s.'"'.($o['status']===$s?' selected':'').'>'.self::h(ucwords(str_replace('_',' ',$s))).'</option>';echo '</select><button class="btn small">Update</button></form>';
                 if($o['status']!=='cancelled'&&$o['status']!=='completed')echo self::formStart().'<input type="hidden" name="action" value="cancel_order"><input type="hidden" name="order_id" value="'.(int)$o['id'].'"><input name="reason" placeholder="Cancellation reason" required><button class="link-danger">Cancel &amp; restock</button></form>';
             }echo '</td></tr>';}
         echo '</table></div>';
