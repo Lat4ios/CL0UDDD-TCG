@@ -61,7 +61,8 @@ if ($path === '/admin/login' && $_SERVER['REQUEST_METHOD']==='POST') {
  $error='Invalid email or password.';
 }
 if ($path === '/admin/login') {
- pageStart('Admin Login'); echo '<div class="card" style="max-width:460px;margin:50px auto"><h1>Admin Login</h1>'.(!empty($error)?'<p class="danger">'.e($error).'</p>':'').'<form method="post"><input type="hidden" name="csrf" value="'.e(Auth::csrf()).'"><label>Email</label><input name="email" type="email" required><label>Password</label><input name="password" type="password" required><button class="btn">Sign in</button></form></div>';pageEnd();exit;
+ $csrfToken = Auth::csrf(); // Start the session before pageStart() sends any HTML headers.
+ pageStart('Admin Login'); echo '<div class="card" style="max-width:460px;margin:50px auto"><h1>Admin Login</h1>'.(!empty($error)?'<p class="danger">'.e($error).'</p>':'').'<form method="post"><input type="hidden" name="csrf" value="'.e($csrfToken).'"><label>Email</label><input name="email" type="email" required><label>Password</label><input name="password" type="password" required><button class="btn">Sign in</button></form></div>';pageEnd();exit;
 }
 if (str_starts_with($path,'/admin')) {
  Auth::requireAdmin(); pageStart('Admin Dashboard');
