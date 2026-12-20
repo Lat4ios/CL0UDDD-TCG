@@ -73,6 +73,8 @@ if (str_starts_with($path,'/admin')) {
  $section=(string)($_GET['section']??'dashboard');
  $adminSections=['dashboard'=>'Dashboard','products'=>'Products','categories'=>'Categories','brands'=>'Brands','orders'=>'Orders','inventory'=>'Inventory','payments'=>'Payments','meetups'=>'Meetup Locations','settings'=>'Store Settings','backup'=>'Backup & Restore'];
  if(!array_key_exists($section,$adminSections))$section='dashboard';
+ // Process admin POST actions before pageStart() sends HTML, so redirects and headers remain available.
+ \App\Admin::processRequest($db);
  pageStart('Admin · '.$adminSections[$section]);
  echo '<style>
  .admin-shell{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:calc(100vh - 190px);margin:-38px calc(clamp(20px,4vw,64px) * -1);background:#f5f6f8}
