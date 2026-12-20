@@ -23,4 +23,4 @@ RUN sed -ri 's/Listen 80/Listen 10000/' /etc/apache2/ports.conf \
     && sed -ri 's/:80>/:10000>/' /etc/apache2/sites-available/000-default.conf
 ENV PORT=10000
 EXPOSE 10000
-CMD ["/var/www/html/docker-entrypoint.sh"]
+CMD ["sh", "/var/www/html/docker-entrypoint.sh"]
