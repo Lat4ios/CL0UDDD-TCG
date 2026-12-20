@@ -15,6 +15,13 @@ final class Admin
         try {
             self::post($db);
         } catch (Throwable $e) {
+            // PostgreSQL marks the whole transaction as failed after any SQL error.
+            // Roll it back before rendering the admin page, otherwise every later query
+            // returns SQLSTATE 25P02 and hides the original database error.
+            if ($db->inTransaction()) {
+                try { $db->rollBack(); } catch (Throwable $rollbackError) { error_log('Admin rollback failed: '.$rollbackError->getMessage()); }
+            }
+            error_log('Cl0uddd TCG admin action failed: '.$e->getMessage());
             self::$requestError = $e->getMessage();
         }
     }
