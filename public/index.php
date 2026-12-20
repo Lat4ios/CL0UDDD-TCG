@@ -14,7 +14,7 @@ if ($path === '/healthz') {
 }
 $db = Database::connection();
 $storeSettings=[];
-try { foreach($db->query('SELECT setting_key,setting_value FROM store_settings')->fetchAll(PDO::FETCH_ASSOC) as $settingRow) $storeSettings[$settingRow['setting_key']]=$settingRow['setting_value']; } catch (Throwable $ignored) {}
+try { foreach($db->query('SELECT setting_key,setting_value FROM store_settings')->fetchAll(PDO::FETCH_ASSOC) as $settingRow) $storeSettings[$settingRow['setting_key']]=$settingRow['setting_value']; } catch (Throwable $settingsError) { if($db->inTransaction()) $db->rollBack(); error_log('Cl0uddd TCG store settings load failed: '.$settingsError->getMessage()); }
 function setting($key,$fallback=''){global $storeSettings;return $storeSettings[$key]??$fallback;}
 function e($v){return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8');}
 function pageStart($title){echo '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#101b32"><title>'.e($title).' · Cl0uddd TCG</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet"><style>
