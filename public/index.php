@@ -18,7 +18,7 @@ function pageStart($title){echo '<!doctype html><html><head><meta charset="utf-8
 *{box-sizing:border-box}html{min-height:100%;scroll-behavior:smooth}body{min-height:100vh;display:flex;flex-direction:column;margin:0;background:var(--paper);font:15px/1.65 "DM Sans",system-ui,sans-serif;color:var(--ink);overflow-x:hidden}
 a{color:#a36e3d;text-decoration:none;transition:color .2s ease}a:hover{color:#d1a15f}
 .site-header{position:relative;z-index:5;background:var(--navy);color:#fff;border-bottom:1px solid rgba(215,173,104,.42);box-shadow:0 8px 26px rgba(16,27,50,.12)}
-.header-inner{max-width:1180px;margin:auto;padding:17px 24px;display:flex;align-items:center;justify-content:space-between;gap:24px}
+.header-inner{width:100%;max-width:none;margin:0;padding:17px clamp(20px,4vw,64px);display:flex;align-items:center;justify-content:space-between;gap:24px}
 .brand{display:flex;align-items:center;gap:12px;color:#fff!important;font-family:"Playfair Display",Georgia,serif;font-weight:800;font-size:25px;letter-spacing:.2px;white-space:nowrap}
 .brand-mark{width:39px;height:39px;display:grid;place-items:center;border:1px solid var(--gold);border-radius:12px;color:var(--gold);font-family:"DM Sans",sans-serif;font-size:18px;font-weight:800}
 .brand small{display:block;margin-top:-4px;color:#c4cbd7;font:9px/1.2 "DM Sans",sans-serif;letter-spacing:2.8px;text-transform:uppercase}
@@ -26,7 +26,7 @@ nav{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:
 nav a{padding:9px 14px;color:#e6e9ef;font-size:13px;font-weight:700;letter-spacing:.3px;border-radius:7px}
 nav a:hover{background:rgba(255,255,255,.08);color:var(--gold)}
 nav a.nav-shop{border:1px solid rgba(215,173,104,.65);color:var(--gold)}
-main.wrap{flex:1;width:100%;min-width:0}.wrap{max-width:1140px;margin:38px auto;padding:0 22px}
+main.wrap{flex:1;width:100%;min-width:0}.wrap{width:100%;max-width:none;margin:38px auto;padding:0 clamp(20px,4vw,64px)}
 h1,h2,h3{color:var(--navy);line-height:1.2}h1{font-family:"Playfair Display",Georgia,serif;font-size:36px;letter-spacing:-.5px}h2{font-family:"Playfair Display",Georgia,serif;font-size:25px}
 .card{min-width:0;overflow-wrap:anywhere;background:#fff;border:1px solid var(--line);border-radius:15px;padding:26px;margin:17px 0;box-shadow:0 8px 26px rgba(27,38,57,.045)}
 .btn{display:inline-block;background:var(--gold);color:#17243d!important;padding:11px 19px;border:1px solid var(--gold);border-radius:7px;text-decoration:none;font-weight:800;letter-spacing:.2px;cursor:pointer;transition:transform .2s,background .2s}
@@ -35,13 +35,13 @@ input,select{font:inherit;padding:12px 13px;border:1px solid #d9dce2;border-radi
 table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:12px;border-bottom:1px solid var(--line)}th{color:#59657a;font-size:12px;text-transform:uppercase;letter-spacing:.7px}
 img{max-width:100%;height:auto}button,.btn{max-width:100%}
 .site-footer{margin-top:auto;background:#0d172a;color:#d7dce5;border-top:2px solid var(--gold);width:100%}
-.footer-inner{max-width:1180px;margin:auto;padding:44px 24px 30px;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:42px}
+.footer-inner{width:100%;max-width:none;margin:auto;padding:44px clamp(20px,4vw,64px) 30px;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:42px}
 .footer-brand{font:800 24px "Playfair Display",Georgia,serif;color:#fff;margin-bottom:8px}.footer-tagline{font-size:11px;letter-spacing:2px;text-transform:uppercase;color:var(--gold);font-weight:700}
 .footer-copy{max-width:360px;color:#aeb8c8;font-size:13px;margin-top:14px}.footer-title{margin:3px 0 14px;color:#fff;font-size:12px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase}
 .footer-links{display:grid;gap:9px}.footer-links a{color:#bfc8d6;font-size:13px}.footer-links a:hover{color:var(--gold)}
 .footer-bottom{border-top:1px solid rgba(255,255,255,.1);padding:16px 24px;text-align:center;color:#8f9bad;font-size:11px;letter-spacing:.3px}
 @media(max-width:700px){.header-inner{padding:15px 16px;align-items:flex-start;flex-direction:column;gap:12px}.brand{font-size:22px}.brand-mark{width:35px;height:35px}nav{width:100%;justify-content:flex-start;gap:4px}nav a{font-size:12px;padding:8px 10px}.wrap{margin:20px auto;padding:0 13px}.card{padding:18px;border-radius:12px}h1{font-size:clamp(26px,7vw,36px)}h2{font-size:22px}.footer-inner{padding:32px 19px 24px;grid-template-columns:1fr;gap:25px}.footer-bottom{padding:14px}form .btn,.card .btn{width:100%;text-align:center}td,th{padding:8px;font-size:13px}table{display:block;max-width:100%;overflow-x:auto;white-space:nowrap}}
-@media(min-width:701px) and (max-width:1024px){.wrap{max-width:94%;padding:0 16px}.header-inner{padding-left:3%;padding-right:3%}.footer-inner{gap:24px}}
+@media(min-width:701px) and (max-width:1024px){.wrap{width:100%;max-width:none;padding:0 24px}.header-inner{padding-left:24px;padding-right:24px}.footer-inner{gap:24px}}
 </style></head><body><header class="site-header"><div class="header-inner"><a class="brand" href="/"><span class="brand-mark">C</span><span>Cl0uddd TCG<small>Collect · Trade · Enjoy</small></span></a><nav><a href="/">Home</a><a href="/products" class="nav-shop">Shop Cards</a><a href="/categories">Categories</a><a href="/cart">Cart</a></nav></div></header><main class="wrap">';}
 function pageEnd(){echo '</main><footer class="site-footer"><div class="footer-inner"><section><div class="footer-brand">Cl0uddd TCG</div><div class="footer-tagline">Collect · Trade · Enjoy</div><p class="footer-copy">Your place for trading cards and collectibles. Discover something special, grow your collection, and enjoy the hobby.</p></section><section><h3 class="footer-title">Explore</h3><div class="footer-links"><a href="/">Home</a><a href="/products">Shop Products</a><a href="/categories">Categories</a><a href="/cart">Shopping Cart</a></div></section><section><h3 class="footer-title">Connect</h3><div class="footer-links"><a href="/admin/login">Admin Login</a><a href="/">Back to Store</a></div><p class="footer-copy">Follow our social pages for store updates and new arrivals.</p></section></div><div class="footer-bottom">© '.date('Y').' Cl0uddd TCG. All rights reserved.</div></footer></body></html>';}
 if ($path === '/admin/backup.json') {
