@@ -1,0 +1,10 @@
+Options -Indexes -MultiViews
+RewriteEngine On
+
+# Serve existing files (such as CSS, images, and healthz) directly.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [END]
+
+# Route all application URLs through the PHP front controller.
+RewriteRule ^ index.php [END,QSA]
