@@ -86,20 +86,20 @@ final class Admin
         }
         if ($action==='verify_payment') {
             $id=(int)$_POST['payment_id'];$status=(string)$_POST['payment_status'];
-            if(!in_array($status,['verified','rejected'],true))throw new \\RuntimeException('Invalid payment decision.');
+            if(!in_array($status,['verified','rejected'],true))throw new \RuntimeException('Invalid payment decision.');
             $db->beginTransaction();
-            try{$q=$db->prepare('SELECT order_id FROM payments WHERE id=? FOR UPDATE');$q->execute([$id]);$payment=$q->fetch();if(!$payment)throw new \\RuntimeException('Payment record not found.');
+            try{$q=$db->prepare('SELECT order_id FROM payments WHERE id=? FOR UPDATE');$q->execute([$id]);$payment=$q->fetch();if(!$payment)throw new \RuntimeException('Payment record not found.');
                 $u=$db->prepare('UPDATE payments SET status=? WHERE id=?');$u->execute([$status,$id]);
                 if($status==='verified'){$o=$db->prepare("UPDATE orders SET status='paid' WHERE id=? AND status IN ('new_order','awaiting_payment')");$o->execute([(int)$payment['order_id']]);}
                 $db->commit();
-            }catch(\\Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
+            }catch(\Throwable $e){if($db->inTransaction())$db->rollBack();throw $e;}
             self::redirect('payments','Payment decision saved.');
         }
         if ($action==='restore_backup') {
-            if(!isset($_FILES['backup_file'])||($_FILES['backup_file']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK)throw new \\RuntimeException('Choose a valid JSON backup file to restore.');
-            if((int)$_FILES['backup_file']['size']>25*1024*1024)throw new \\RuntimeException('Backup file exceeds the 25 MB limit.');
+            if(!isset($_FILES['backup_file'])||($_FILES['backup_file']['error']??UPLOAD_ERR_NO_FILE)!==UPLOAD_ERR_OK)throw new \RuntimeException('Choose a valid JSON backup file to restore.');
+            if((int)$_FILES['backup_file']['size']>25*1024*1024)throw new \RuntimeException('Backup file exceeds the 25 MB limit.');
             $raw=file_get_contents($_FILES['backup_file']['tmp_name']);$data=json_decode((string)$raw,true);
-            if(!is_array($data)||json_last_error()!==JSON_ERROR_NONE)throw new \\RuntimeException('Backup file is not valid JSON.');
+            if(!is_array($data)||json_last_error()!==JSON_ERROR_NONE)throw new \RuntimeException('Backup file is not valid JSON.');
             Backup::import($db,$data);
             self::redirect('backup','Backup restored. Store data has been replaced with the uploaded backup.');
         }
