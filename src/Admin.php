@@ -214,7 +214,9 @@ final class Admin
         foreach($orders as $o){echo '<tr><td>'.self::h($o['order_number']).'</td><td>'.self::h($o['customer']??'').'</td><td>'.self::h($o['created_at']).'</td><td>₱'.number_format((float)$o['total'],2).'</td><td>'.self::h($o['status']).'</td>';
             if($actions){echo '<td>'.self::formStart().'<input type="hidden" name="action" value="order_status"><input type="hidden" name="order_id" value="'.(int)$o['id'].'"><select name="status">';foreach(['new_order','awaiting_payment','paid','preparing','ready_for_pickup','completed'] as $s)echo '<option value="'.$s.'"'.($o['status']===$s?' selected':'').'>'.self::h(ucwords(str_replace('_',' ',$s))).'</option>';echo '</select><button class="btn small">Update</button></form>';
                 if($o['status']!=='cancelled'&&$o['status']!=='completed')echo self::formStart().'<input type="hidden" name="action" value="cancel_order"><input type="hidden" name="order_id" value="'.(int)$o['id'].'"><input name="reason" placeholder="Cancellation reason" required><button class="link-danger">Cancel &amp; restock</button></form>';
-            }echo '</td></tr>';}
+            }
+            if(!$actions) echo '</tr>'; else echo '</td></tr>';
+        }
         echo '</table></div>';
     }
 }
