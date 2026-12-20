@@ -6,6 +6,19 @@ use Throwable;
 
 final class Admin
 {
+    private static string $requestError = '';
+
+    public static function processRequest(PDO $db): void
+    {
+        Auth::start();
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'POST') return;
+        try {
+            self::post($db);
+        } catch (Throwable $e) {
+            self::$requestError = $e->getMessage();
+        }
+    }
+
     private static function h($v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
     private static function post(PDO $db): void
     {
@@ -129,11 +142,8 @@ final class Admin
     private static function button(string $label): string{return '<button class="btn" type="submit">'.self::h($label).'</button>';}
     public static function handle(PDO $db,string $section): void
     {
-        $message='';Auth::start();$message=(string)($_SESSION['admin_flash']??'');unset($_SESSION['admin_flash']);
-        $error='';
-        if($_SERVER['REQUEST_METHOD']==='POST'){
-            try{self::post($db);}catch(Throwable $e){$error=$e->getMessage();}
-        }
+        $message=(string)($_SESSION['admin_flash']??'');unset($_SESSION['admin_flash']);
+        $error=self::$requestError;
         $labels=['dashboard'=>'Dashboard','products'=>'Products','categories'=>'Categories','brands'=>'Brands','orders'=>'Orders','inventory'=>'Inventory','payments'=>'Payments','meetups'=>'Meetup Locations','settings'=>'Store Settings','backup'=>'Backup & Restore'];
         if(!isset($labels[$section]))$section='dashboard';$title=$labels[$section];
         echo '<div class="admin-notices">';
